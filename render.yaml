@@ -9,7 +9,7 @@ services:
     name: uspikh
     runtime: node
     plan: free
-    buildCommand: npm install && npm run build && cd backend && npm install
+    buildCommand: npm install --include=dev && npm run build && cd backend && npm install
     startCommand: cd backend && npm run migrate && npm start
     healthCheckPath: /api/auth/options
     envVars:
