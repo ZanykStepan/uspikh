@@ -21,8 +21,8 @@ const dist = fileURLToPath(new URL("../../dist", import.meta.url));
 const bus = await createBus(config.redisUrl);
 console.log(`Сповіщення: ${bus.kind === "redis" ? "Redis" : "пам’ять процесу (Redis недоступний)"}`);
 const app = createApp({ bus, pool, today: demoToday, staticDir: existsSync(dist) ? dist : undefined });
-const server = app.listen(config.port, "127.0.0.1", () =>
-  console.log(`API «Успіх»: http://127.0.0.1:${config.port}  (документація: /api/docs)`),
+const server = app.listen(config.port, process.env.HOST || "127.0.0.1", () =>
+  console.log(`API «Успіх»: http://${process.env.HOST || "127.0.0.1"}:${config.port}  (документація: /api/docs)`),
 );
 const stop = () => server.close(() => pool.end().then(() => process.exit(0)));
 process.on("SIGINT", stop);
