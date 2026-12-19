@@ -1,12 +1,14 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { X } from "lucide-react";
-export default function Modal({ title, children, onClose, busy = false, className = "" }) {
+export default function Modal({ title, children, onClose, busy = false, className = "", required = false }) {
   const ref = useRef();
+  const titleId = useId();
   useEffect(() => {
     const previous = document.activeElement;
-    ref.current.showModal();
+    const dialog = ref.current;
+    dialog.showModal();
     return () => {
-      ref.current?.close();
+      dialog.close();
       previous?.focus();
     };
   }, []);
@@ -16,20 +18,19 @@ export default function Modal({ title, children, onClose, busy = false, classNam
       ref={ref}
       onCancel={(e) => {
         e.preventDefault();
-        if (!busy) onClose();
+        if (!busy && !required) onClose();
       }}
-      aria-labelledby="modal-title"
+      // Браузер може закрити вікно повторним Escape: обов’язкове вікно відкривається знову.
+      onClose={() => required && ref.current && !ref.current.open && ref.current.showModal()}
+      aria-labelledby={titleId}
     >
       <header className="modal-heading">
-        <h2 id="modal-title">{title}</h2>
-        <button
-          className="icon-button"
-          aria-label="Закрити"
-          disabled={busy}
-          onClick={onClose}
-        >
-          <X size={20} />
-        </button>
+        <h2 id={titleId}>{title}</h2>
+        {!required && (
+          <button className="icon-button" aria-label="Закрити" disabled={busy} onClick={onClose}>
+            <X size={20} />
+          </button>
+        )}
       </header>
       {children}
     </dialog>

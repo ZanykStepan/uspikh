@@ -1,13 +1,8 @@
 import { defineConfig } from "vite";
-import { createApi } from "./server/api.mjs";
+
+const target = process.env.VITE_API_TARGET || "http://127.0.0.1:4000";
+
 export default defineConfig({
   esbuild: { jsx: "automatic" },
-  plugins: [
-    {
-      name: "uspikh-mock-api",
-      configureServer(server) {
-        server.middlewares.use(createApi("server/data.json"));
-      },
-    },
-  ],
+  server: { proxy: { "/api": { target, changeOrigin: false } } },
 });

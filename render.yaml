@@ -1,0 +1,41 @@
+databases:
+  - name: uspikh-db
+    plan: free
+    databaseName: uspikh
+    user: uspikh
+
+services:
+  - type: web
+    name: uspikh
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build && cd backend && npm ci
+    startCommand: cd backend && npm run migrate && npm start
+    healthCheckPath: /api/auth/options
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: TRUST_PROXY
+        value: "1"
+      - key: REDIS_URL
+        value: ""
+      - key: RESERVE_LOGIN_ENABLED
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: uspikh-db
+          property: connectionString
+      - key: FRONTEND_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        sync: false
