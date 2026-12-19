@@ -34,12 +34,31 @@ export const faculties = [
 
 export const semesterNumber = (course, term) => (course - 1) * 2 + term;
 
-// Демонстраційна шкала. У продукційній системі її затверджують і версіонують окремо.
-export function convertSemesterScore(score) {
-  if (score == null) return null;
-  const bounded = Math.max(0, Math.min(100, score));
-  const five = bounded >= 90 ? 5 : bounded >= 75 ? 4 : bounded >= 50 ? 3 : bounded >= 35 ? 2 : 1;
-  const twelve = Math.round(bounded * 12 / 100);
-  const ects = bounded >= 90 ? "A" : bounded >= 82 ? "B" : bounded >= 75 ? "C" : bounded >= 68 ? "D" : bounded >= 50 ? "E" : bounded >= 35 ? "FX" : "F";
-  return { five, twelve, ects };
+export { convertSemesterScore } from "./scales.mjs";
+
+// Найближчий семестр, заняття якого ще не почались.
+export function nextTeachingSemester(semesters, today) {
+  return semesters
+    .filter((semester) => semester.start_date > today)
+    .sort((a, b) => a.start_date.localeCompare(b.start_date))[0];
+}
+
+export function enrollmentDeadline(semester) {
+  const start = Date.parse(semester.start_date);
+  return new Date(start - 86400000).toISOString().slice(0, 10);
+}
+
+export function lessonAppliesToStudent(assignment, lesson, studentId) {
+  const groupId = Number(assignment?.student_group_ids?.[studentId]);
+  const learningFrom = assignment?.learning_from?.[studentId];
+  return (!lesson.group_id || lesson.group_id === groupId) && (!learningFrom || lesson.lesson_date >= learningFrom);
+}
+
+export function journalLessons(db, assignment, studentId) {
+  const recordedLessons = new Set([
+    ...db.grades.filter((grade) => grade.student_id === studentId).map((grade) => grade.lesson_id),
+    ...db.attendance.filter((record) => record.student_id === studentId && record.status !== "unmarked").map((record) => record.lesson_id),
+  ]);
+  return db.lessons.filter((lesson) => lesson.assignment_id === assignment.assignment_id
+    && (lessonAppliesToStudent(assignment, lesson, studentId) || recordedLessons.has(lesson.lesson_id)));
 }

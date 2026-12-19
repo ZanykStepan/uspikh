@@ -7,12 +7,6 @@ dist/
 dist-ssr/
 *.tsbuildinfo
 
-# Локальні дані застосунку (створюються під час роботи)
-server/data.json
-server/data.json.tmp
-server/demo-data.json
-server/demo-data.json.tmp
-
 # Змінні середовища
 .env
 .env.*
@@ -42,4 +36,13 @@ Thumbs.db
 # Резервні копії й архіви
 *.zip
 *_backup*/
-Карта_коду.md
+
+# Локальні дані та ключі
+*.dump
+*.sql.gz
+*.pem
+*.key
+*.p12
+*.sqlite*
+*.local
+.envrc
